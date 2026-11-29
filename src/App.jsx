@@ -103,17 +103,19 @@ export default function App() {
     setCarregando(false)
   }
 
-  async function carregarHorariosOcupados(dataSelecionada) {
-    const { data, error } = await supabase
-      .from('agendamentos')
-      .select('hora_inicio')
-      .eq('data_agendamento', dataSelecionada)
-      .neq('status', 'cancelado')
+async function carregarHorariosOcupados(dataSelecionada) {
+  const { data, error } = await supabase.rpc('obtener_horarios_ocupados', {
+    p_data: dataSelecionada
+  })
 
-    if (!error && data) {
-      setHorariosOcupados(data.map((item) => item.hora_inicio?.slice(0, 5)))
-    }
+  if (error) {
+    console.error('Erro ao carregar horários ocupados:', error)
+    setHorariosOcupados([])
+    return
   }
+
+  setHorariosOcupados((data || []).map((item) => item.hora_inicio?.slice(0, 5)))
+}
 
   async function carregarAgendamentosAdmin() {
     const { data, error } = await supabase
